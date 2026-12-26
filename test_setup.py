@@ -101,6 +101,7 @@ def push(check, commit=True):
 t("pre-push: a real git push goes through on green, stops on red, and leaves no worktree behind", [push("exit 0"), push("echo boom; exit 1"), push(None)], [(True, 1), (False, 1), (True, 1)])
 t("pre-push: a check.sh that was never committed blocks the push", push("exit 0", commit=False)[0], False)
 
+NAMED = {f"GIT_{who}_{what}": value for who in ("AUTHOR", "COMMITTER") for what, value in (("NAME", "t"), ("EMAIL", "t@example.com"))}
 TODAY = datetime.date(2026, 12, 26)
 SHA = "a" * 40
 PROVEN = "Live: proven, opened the page and the new total showed"
@@ -132,22 +133,22 @@ def merged(files, later=None, risky=False):
 
 d, sha = merged({"a.txt": "two\n", "new.txt": "n\n"}, {"b.txt": "later\n"})
 put(d, {"a.txt": "unsaved\n"})
-undo = run(PY, f"{HERE}/checks/rollback.py", sha, cwd=d).returncode
+undo = run(PY, f"{HERE}/checks/rollback.py", sha, cwd=d, **NAMED).returncode
 t("rollback: undoes the change, keeps later work, unsaved edits and the current branch", (undo, git(d, "show", f"rollback-{sha[:7]}:a.txt").stdout, git(d, "ls-tree", "--name-only", f"rollback-{sha[:7]}").stdout.split(), git(d, "show", f"rollback-{sha[:7]}:b.txt").stdout, open(f"{d}/a.txt").read()), (0, "one\n", ["a.txt", "b.txt"], "later\n", "unsaved\n"))
 d, sha = merged({"a.txt": "two\n"}, {"a.txt": "three\n"})
-undo = run(PY, f"{HERE}/checks/rollback.py", sha, cwd=d)
+undo = run(PY, f"{HERE}/checks/rollback.py", sha, cwd=d, **NAMED)
 t("rollback: stops and names the file when later work touched the same lines, leaving no branch behind", (undo.returncode, "a.txt" in undo.stderr, git(d, "branch", "--list", "rollback-*").stdout), (1, True, ""))
 
 d, _ = merged({"a.txt": "two\n"})
 git(d, "checkout", "-qb", "side"); put(d, {"s1.txt": "1\n"}); git(d, "add", "-A"); git(d, "commit", "-qm", "s1"); put(d, {"s2.txt": "2\n"}); git(d, "add", "-A"); git(d, "commit", "-qm", "s2"); tip = git(d, "rev-parse", "HEAD").stdout.strip()
 git(d, "checkout", "-q", "main"); put(d, {"other.txt": "o\n"}); git(d, "add", "-A"); git(d, "commit", "-qm", "other"); git(d, "merge", "-q", "--no-ff", "-m", "Merge pull request 1", "side"); landed = git(d, "rev-parse", "HEAD").stdout.strip(); git(d, "push", "-q", "origin", "main")
-part, whole = run(PY, f"{HERE}/checks/rollback.py", tip, cwd=d), run(PY, f"{HERE}/checks/rollback.py", landed, cwd=d)
+part, whole = run(PY, f"{HERE}/checks/rollback.py", tip, cwd=d, **NAMED), run(PY, f"{HERE}/checks/rollback.py", landed, cwd=d, **NAMED)
 t("rollback: one commit of a merged branch is refused with the merge to use, and the merge undoes all of it", (part.returncode, landed[:12] in part.stderr, whole.returncode, git(d, "ls-tree", "--name-only", f"rollback-{landed[:7]}").stdout.split()), (1, True, 0, ["a.txt", "b.txt", "other.txt"]))
 git(d, "checkout", "-qb", "more"); put(d, {"m.txt": "m\n"}); git(d, "add", "-A"); git(d, "commit", "-qm", "m"); git(d, "checkout", "-q", "main"); put(d, {"theirs.txt": "t\n"}); git(d, "add", "-A"); git(d, "commit", "-qm", "theirs"); git(d, "checkout", "-q", "more"); git(d, "merge", "-q", "main", "-m", "Merge branch 'main' into more"); git(d, "push", "-q", "origin", "HEAD:main")
 theirs = git(d, "log", "--format=%H", "--grep=^theirs$").stdout.strip()
-undo = run(PY, f"{HERE}/checks/rollback.py", "HEAD", cwd=d).returncode, run(PY, f"{HERE}/checks/rollback.py", theirs, cwd=d).returncode
+undo = run(PY, f"{HERE}/checks/rollback.py", "HEAD", cwd=d, **NAMED).returncode, run(PY, f"{HERE}/checks/rollback.py", theirs, cwd=d, **NAMED).returncode
 git(d, "commit", "-q", "--amend", "-m", "Sync with main"); git(d, "push", "-qf", "origin", "HEAD:main")
-t("rollback: a merge that only brought main into a branch is refused whatever its message, and a commit it carried can still be undone", (*undo, run(PY, f"{HERE}/checks/rollback.py", "HEAD", cwd=d).returncode), (1, 0, 1))
+t("rollback: a merge that only brought main into a branch is refused whatever its message, and a commit it carried can still be undone", (*undo, run(PY, f"{HERE}/checks/rollback.py", "HEAD", cwd=d, **NAMED).returncode), (1, 0, 1))
 d, base = merged({"a.txt": "two\n"})
 put(d, {"src/login.py": "x = 1\n", "__init__.py": "", "@t/x.ts": "x\n"}); git(d, "add", "-A"); git(d, "commit", "-qm", "risky"); head = git(d, "rev-parse", "HEAD").stdout.strip()
 git(d, "push", "-q", "origin", "HEAD:refs/pull/7/head"); git(d, "checkout", "-q", base)

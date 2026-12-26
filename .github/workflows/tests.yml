@@ -1,0 +1,26 @@
+name: tests
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+  push:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - name: Everything check.sh runs, the same script the pre-push hook runs before any push
+        env:
+          TZ: UTC
+          LEAK_WORDS_TEXT: ${{ secrets.LEAK_WORDS_TEXT }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          ./check.sh

@@ -56,15 +56,15 @@ Read in each tool's own documentation on Dec 26, 2026. These move often, so chec
 
 ## Hooks differ most
 
-`codex/hooks.json` lists three hooks. What each tool sends a script, and what it does with the answer:
+`codex/hooks.json` lists the hooks. What each tool sends a script, and what it does with the answer:
 
-| Tool | After an edit: `no_comments.py` | After a message: `shape.py`, `recall.py` |
-|---|---|---|
-| Codex | Works as is, on `PostToolUse` | Work as is, on `UserPromptSubmit` |
-| Claude Code | Works as is, on `PostToolUse` with matcher `Edit\|Write\|MultiEdit` | Work as is, on `UserPromptSubmit` |
-| Gemini CLI | Works as is, on `AfterTool` with matcher `write_file\|replace`. Timeouts are in milliseconds | Work as is, on `BeforeAgent`. The scripts answer in the JSON that event needs |
-| Cursor | Leave it out unless your own test shows the answer arriving: the documentation names a different output, `additional_context`. Piece 7 covers it | Leave them out: the documentation gives no way to add text here |
-| Grok Build in the terminal | Leave it out: it ignores what a script says after an edit. Piece 7 covers it | Leave it out |
+| Tool | After an edit: `no_comments.py` | After a message: `shape.py`, `recall.py` | Before the reply ends: `honest.py` |
+|---|---|---|---|
+| Codex | Works as is, on `PostToolUse` | Work as is, on `UserPromptSubmit` | Works as is, on `PostToolUse`, `UserPromptSubmit` and `Stop` |
+| Claude Code | Works as is, on `PostToolUse` with matcher `Edit\|Write\|MultiEdit` | Work as is, on `UserPromptSubmit` | Works as is, on `PostToolUse` with the same matcher, `UserPromptSubmit` and `Stop` |
+| Gemini CLI | Works as is, on `AfterTool` with matcher `write_file\|replace`. Timeouts are in milliseconds | Work as is, on `BeforeAgent`. The scripts answer in the JSON that event needs | Works as is, on `AfterTool` with the same matcher, `BeforeAgent` and `AfterAgent` |
+| Cursor | Leave it out unless your own test shows the answer arriving: the documentation names a different output, `additional_context`. Piece 7 covers it | Leave them out: the documentation gives no way to add text here | Leave it out, unless your own test shows it working. Rule 2 asks for the same line |
+| Grok Build in the terminal | Leave it out: it ignores what a script says after an edit. Piece 7 covers it | Leave it out | Leave it out. Rule 2 asks for the same line |
 
 Most tools run no hooks until the folder or the hook is trusted, and say nothing about it. Codex and Grok Build ask in `/hooks` or `/hooks-trust`, and Gemini CLI goes by whether the folder is trusted. Your user gives that trust, not you.
 

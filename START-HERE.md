@@ -25,7 +25,9 @@ When a step here costs more time than the mistake it prevents, say so and skip i
 - **This is one-way.** Copy from this repo. Never send anything from your environment to it.
 - **Don't take it as true.** It was built and used with Claude Code, then adapted for Codex. For any other tool, `HARNESSES.md` says where each piece goes. The status table at the end says what was tested. Where your environment disagrees, your environment wins.
 - **Keep what works.** If a setup already exists, improve it. Don't rebuild it.
-- **If you were given earlier copies of these files or guides, these win.** One correction to them: Codex reads personal skills from `~/.agents/skills`, [not `~/.codex/skills`](https://learn.chatgpt.com/docs/build-skills).
+- **If you were given earlier copies of these files or guides, these win.** Anything in them that isn't here was replaced or dropped on purpose, so don't go back to them. Remove what an earlier version may have left: a separate close-out skill, a set of planning documents for each project, a second tool that records sessions, one fixed model for every helper, and tags on rules. One correction to them: Codex reads personal skills from `~/.agents/skills`, [not `~/.codex/skills`](https://learn.chatgpt.com/docs/build-skills).
+
+- **Set up from here before?** Pull the newest version and go through the steps again; the comparison keeps it short. In Codex, `install.py --write` updates every file still as it was installed and leaves the rest. With no `installed.json` in the setup folder, or in another tool, nothing recorded how files were installed: compare each `KEPT` file with this version, move the old copy aside if your user never changed it, and run the installer again. It tells you how to get back a file you deleted.
 
 ## 1. Take stock and compare
 Say which tool you are and its version. List what is already there: instruction files, skills, hooks, helper agents, checks in CI, scheduled jobs. Then fill in the comparison table in `HARNESSES.md`: for each of the eight pieces, is it the same, better, different or missing? Only the last two get changed in the steps below, and a step whose piece is already covered is done. Then run `python3 checks/context_budget.py <your main repo>` and keep the number. Outside Codex, add where your tool keeps its instructions, such as `--home ~/.gemini --file GEMINI.md`.
@@ -48,14 +50,22 @@ python3 install.py
 python3 install.py --write
 ```
 
-If your comparison says a piece is already covered, take it back out after the install: a skill folder, a helper file, or its entry in `~/.codex/hooks.json`. Codex runs hooks from both `hooks.json` and `config.toml`, so look in both for one that does the same job.
+If your comparison says a piece is already covered, take it back out after the install, and it stays out: a skill folder, a helper file, or its entry in `~/.codex/hooks.json`. Codex runs hooks from both `hooks.json` and `config.toml`, so look in both for one that does the same job.
 
-It never changes a file that already exists. If you have your own skill with the same name, it is left whole. Merge each file it lists as `KEPT` by hand, with your user's version winning on facts and this repo's on method. Then open `/hooks` in Codex and have your user trust the three hooks, because Codex skips untrusted ones.
+It never changes a file that was there before or that your user edited. If you have your own skill with the same name, it is left whole. Merge each file it lists as `KEPT` by hand, with your user's version winning on facts and this repo's on method. Then open `/hooks` in Codex and have your user trust the hooks, because Codex skips untrusted ones, and a changed one counts as new.
+
+Also set this in `~/.codex/config.toml`. By default Codex [passes variables named KEY, SECRET or TOKEN](https://learn.chatgpt.com/docs/config-file/config-advanced) to the commands it runs:
+
+```
+[shell_environment_policy]
+ignore_default_excludes = false
+```
 
 *Proof: in a new session, ask "what are my standing instructions?" and see these rules. Codex lists `sharpen`, `vault` and `review-link` by itself; the other four run when you type `$` and their name.*
 
 ## 4. Put the checks in one real repo
-- Write that repo's `check.sh`: its linter, its tests, and `no_comments.py --diff origin/main` if the team wants that rule. Make CI run the same file, so nothing passes in one place and fails in the other.
+- Write that repo's `check.sh`: its linter, its tests, and `no_comments.py --diff origin/main` if the team wants that rule. Make CI run the same file as its only step, so nothing passes in one place and fails in the other. This repo's `check.sh` is an example: it pins its tools in a cached folder, scans tracked files for secrets, and fails if CI grows a second step. Good starting rules are ruff's `F`, `E9` and `B` for Python, and `tsc --noEmit` with ESLint for TypeScript. Pin the language version in a file that CI reads too, such as `.python-version`.
+- Turn on GitHub's secret scanning and push protection where you can. `check.sh` doesn't look at old history.
 - Copy `checks/no_comments.py` into the repo if its `check.sh` runs it.
 - Copy `checks/pre-push` into the repo's hooks folder. It lets a commit with no `check.sh` through, so add that file first. For all repos at once, `git config --global core.hooksPath <folder>` works too, but it switches off hooks that repos keep in `.git/hooks`.
 - Put your sensitive places in `DANGER_PATH` and `DANGER_LINE` in `risk.py`: production, saved data, permissions, deploys. Edit the installed copy, `~/.codex/setup/checks/risk.py`, because that is the one the rules run (in another tool, wherever you put it).
@@ -71,7 +81,7 @@ Read `ROUTING.md`. Put the model names your picker shows into the two installed 
 Five moves, each cheap, each a script where it can be. The agent runs all of them; the user only reacts to the result.
 
 1. **Build.** One agent, one small slice, on its own branch. Show it early.
-2. **Test.** `check.sh`, the same file on your machine, before each push and in CI. After a bug fix, `bites.py` shows that the new test fails without the fix.
+2. **Test.** `check.sh`, the same file on your machine, before each push and in CI. After a bug fix, `bites.py` shows that the new test fails without the fix. For an app people use, keep a short list of its features and one script that opens it as a user would, offline and read-only: visit each page, press the buttons, save screenshots, and fail on a blank page, missing text or an error. When a page or API answer breaks a live run, save it, strip anything private, and replay it as a test.
 3. **Review by risk.** `risk.py` names the least review (add `--base main` in a repo with no remote). Words and new tests need none, ordinary code gets one `/review` (in a tool without that command, a new chat that sees only the diff), and a risky change also gets the `verifier` agent on the exact commit. Why not review everything: where this was built, risky merges needed a follow-up fix far more often than the rest.
 4. **Merge only when ready.** `python3 ready.py NUMBER` checks four things: CI passed, the branch is up to date, a risky change was reviewed at this exact commit, and one `Live:` line says whether the change has run where it is used. Tests are not that proof. When you can't check yet, write `Live: due` with a date, and check on that day.
 5. **Undo fast, then learn.** `python3 rollback.py COMMIT` makes a branch that undoes one merged change, names the files that go back, and leaves later work alone. Then fix the cause and turn the mistake into a check: skill `correct`.
@@ -80,27 +90,47 @@ Where a person must approve merges, `ready.py` tells you when to ask them. It ca
 
 *Proof: in a throwaway repo, `ready.py` refuses a pull request with no `Live:` line, and `rollback.py` undoes a merged change.*
 
-## 7. Search your notes (optional)
-For a folder of Markdown notes with a main note, `Home.md`:
+## 7. Search and connect your notes
+Standard for anyone who keeps notes; skip it otherwise. For a folder of Markdown notes with a main note, `Home.md`:
 
 1. In the notes folder, make a file named `.graph-skip` with the folders it must never open, one name per line. Do this before the first search.
 2. Run `python3 graph.py find WORDS --vault "PATH"`. It needs no model and no server.
 3. Set `RECALL_VAULT` to that folder, so the hook looks up short questions by itself.
 4. Add 6 to 12 words the document itself would use to each search. On 96 test questions, plain word search found 46 answers with the question as typed and 86 with better words.
 
-*Proof: write 20 questions you really ask, score them with `graph.py eval`, and show the score.*
+5. Connect them. Copy the folder and try it there first: `python3 graph.py sync --dry --vault "COPY"` shows what it would link, and the same without `--dry` does it. Then back up the real folder, run it there, and schedule it daily. It links files that name each other, colours the graph by folder and draws `Map.canvas` for Obsidian, and it edits only inside its own marked block. Give each main folder an index note with the folder's name. PDFs need `pdftotext`.
+6. List where else facts live, such as trackers, wikis and spreadsheets, and write a script that brings the most used one into notes. That helped search more than any change to the search itself.
+
+*Proof: write 20 questions you really ask, score them with `graph.py eval`, and show the score. A second `sync` changes nothing. Then ask a new session a few of them without mentioning notes: it should look, name the file and date, and say "not on file" when it isn't.*
 
 ## 8. Save past sessions as notes (optional, ask first)
 These notes are new records of work, so get a clear yes on whether they may be kept, where, and for how long. The script reads Codex's session files; for another tool, check first whether it keeps its own history. Then set `NOTES_DIR` and run `python3 session_notes.py check`, which writes nothing and lists what it would read. Save one session with `now`, compare the note with the session, and only then schedule `run` once a day. About 1 line in 10 needed correcting when this was measured, so treat notes as leads.
 
 *Proof: one note, checked against its session.*
 
-## 9. Later
+## 9. Add pstack, the one outside pack
+`sharpen` and `correct` come from Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT). The rest is worth having too, as methods you open when a job is vague, risky or went wrong once. On clear jobs they added cost and no quality when tested. Check policy first, since this is outside text.
+
+Keep one copy beside your skills, not among them, so it adds nothing to a session until a skill is opened:
+
+```
+git clone --depth 1 https://github.com/cursor/plugins ~/.agents/pstack
+```
+
+The standing lines in `codex/AGENTS.global.md` match everyday words to its skills. Update it with `git pull`. Two tools can install it as a plugin instead: Cursor with `/add-plugin pstack`, and Claude Code with `/plugin marketplace add cursor/plugins`, then `/plugin install pstack@cursor-plugins`. Then those lines need only the skill names. If you already have it as copied skills, keep one of the two. Where a skill names a command your tool lacks, do the same thing your tool's way.
+
+To hide a skill of your own until it is called, copy `skills/swarm/agents/openai.yaml` into it for Codex, or set `disable-model-invocation: true` in its header for Claude Code.
+
+*Proof: `sharpen` still opens this repo's copy, and "tear this apart" makes a new session read `interrogate`.*
+
+## 10. Later
 - **Messy or new repo:** skill `map-repo` (`$map-repo` in Codex; other tools use `/` or plain words).
 - **Once a month:** skill `setup-audit`, then `correct`. Delete what nobody used.
-- **A repeated task that is easier to show than describe:** Codex's own [Record & Replay](https://learn.chatgpt.com/docs/extend/record-and-replay) or `$skill-creator`.
-- **Anything you build yourself:** a small command-line tool with `--help`, a timeout on every network call and a test. It is easier to test and schedule than a new MCP server.
-- **Scheduled jobs:** a script does every step a rule can decide, and the model only reads and judges. Each run reports its own problems. Something else checks that the output is fresh, not only that the job ran.
+- **A repeated task that is easier to show than describe:** Codex's own [Record & Replay](https://learn.chatgpt.com/docs/extend/record-and-replay) or `$skill-creator`. Record & Replay runs only on a Mac with Computer Use. Never record client data or passwords. Test the new skill on a different example.
+- **Anything you build yourself:** a small command-line tool with `--help`, a timeout on every network call and a test. It is easier to test and schedule than a new MCP server. Print JSON, only read by default, make each write its own command, and keep secrets in the system keychain.
+- **Scheduled jobs:** a script does every step a rule can decide, and the model only reads and judges. Each run reports its own problems. Something else checks that the output is fresh, not only that the job ran. A job catches up from the last item it saved, not from a fixed window: a 26-hour window once left data five days old with no error. Measure what a run costs after each change.
+- **Cloud sessions:** a new container has none of your personal rules, skills or hooks, and says nothing about it. Have the environment's setup script install them and set `core.hooksPath`.
+- **A big repo with ambiguous words:** a `GLOSSARY.md` with each term, its meaning in a sentence and the words to avoid for it.
 
 ## What carries over, and what was tested
 
@@ -112,6 +142,7 @@ These notes are new records of work, so get a clear yes on whether they may be k
 | `no_comments.py`, `shape.py`, `recall.py`, `context_budget.py` | Changed for Codex | Live in Codex CLI 0.180.0 on Linux, with a stand-in model: the rules loaded, the long-message reminder arrived, and an uncited comment was sent back. `recall.py` and `context_budget.py` by automated tests only |
 | `codex/agents/` | Written for Codex | Same live run: `verifier` ran on Astra at low effort and `researcher` on Terra at medium. Whether the real model starts them unprompted, and how well they do, is step 5 |
 | Skills | Reworded for Codex | The originals, with Claude Code. In Codex, only that they are found |
+| `honest.py` | As is | Live in Codex CLI 0.180.0 with a stand-in model: a report with no `Checked:` line was sent back once. Gemini CLI by automated tests only |
 | `HARNESSES.md` | The wiring for five tools | The Codex row was run in Codex. For Gemini CLI 0.74.1, an agent told only to follow this page set up a test account: the rules and skills loaded, both helpers ran on the model they were given, and the hooks fired, all with a stand-in model. The other three rows come from their documentation |
 | `graph.py`, `session_notes.py` | `graph.py` as is. `session_notes.py` in Codex only | Linux, with a real vault. `session_notes.py` with a stand-in model |
 | Windows | Unknown | Not tested |

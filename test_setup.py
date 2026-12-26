@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Runs the real scripts on throwaway folders and repos. Prints one line per check; exits 1 if any fails."""
-import datetime, glob, json, os, re, shutil, subprocess, sys, tempfile, tomllib
+import hashlib, datetime, glob, json, os, re, shutil, subprocess, sys, tempfile, tomllib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PY = sys.executable
@@ -58,6 +58,21 @@ def gemini(tool, **given):
 
 
 t("no_comments: Gemini CLI's edits are judged the same way", [gemini("write_file", content="x = 1  # why"), gemini("replace", old_string="x = 1", new_string="x = 1  # why"), gemini("replace", old_string="x = 1", new_string="x = 2")], ["block", "block", "pass"])
+
+def honest(sid, *events):
+    said = [run(PY, f"{HERE}/checks/honest.py", given=json.dumps({"session_id": sid, **e}), HOME=MARKS, USERPROFILE=MARKS).stdout for e in events]
+    return [json.loads(x)["decision"] if x else "" for x in said]
+
+
+MARKS = tempfile.mkdtemp()
+EDIT, STOP = {"hook_event_name": "PostToolUse", "tool_name": "apply_patch"}, {"hook_event_name": "Stop", "last_assistant_message": "All done."}
+t("honest: a report after an edit with no Checked line is sent back once, then let go", honest("a", EDIT, STOP, dict(STOP, stop_hook_active=True), STOP), ["", "block", "", ""])
+t("honest: silent when nothing was edited, or the reply says what was checked", honest("b", STOP, EDIT, dict(STOP, last_assistant_message="Checked: tests pass."), EDIT, dict(STOP, last_assistant_message="Not verified: no login.")), [""] * 5)
+t("honest: a read, or an edit from an interrupted turn, asks for nothing", honest("f", {"hook_event_name": "AfterTool", "tool_name": "read_file"}, STOP, EDIT, {"hook_event_name": "UserPromptSubmit"}, STOP), [""] * 5)
+t("honest: `Not checked:` alone is not enough", [honest("g", EDIT, dict(STOP, last_assistant_message=x))[1] for x in ("Not checked: the login.", "Done. **Not** checked: it.", "Not yet checked: it.", "Done. **Checked:** all.")], ["block"] * 3 + [""])
+t("honest: one session's edit never stops another", honest("c", EDIT) + honest("d", STOP), ["", ""])
+t("honest: Gemini CLI's events work the same way", honest("e", {"hook_event_name": "AfterTool", "tool_name": "replace"}, {"hook_event_name": "AfterAgent", "prompt_response": "Done."}), ["", "block"])
+
 
 def shaped(prompt):
     return bool(run(PY, f"{HERE}/checks/shape.py", given=json.dumps({"prompt": prompt})).stdout)
@@ -242,7 +257,31 @@ t("install: no file is left with the SETUP placeholder", left, [])
 with open(f"{home}/.codex/hooks.json") as f:
     commands = [h["command"] for groups in json.load(f)["hooks"].values() for g in groups for h in g["hooks"]]
 event = json.dumps({"tool_name": "apply_patch", "tool_input": {"command": ""}, "prompt": ""})
-t("install: every installed hook runs", [subprocess.run(c, shell=True, input=event, capture_output=True, text=True, timeout=60).returncode for c in commands], [0] * 3)
+t("install: every installed hook runs", [subprocess.run(c, shell=True, input=event, capture_output=True, text=True, timeout=60).returncode for c in commands], [0] * 6)
+older, edited, gone = (f"{home}/{x}" for x in (".agents/skills/vault/SKILL.md", ".codex/setup/checks/risk.py", ".codex/agents/researcher.toml"))
+RECORD = f"{home}/.codex/setup/installed.json"
+with open(RECORD) as f:
+    known = json.load(f)
+put("/", {older: "last month's copy\n", edited: "my sensitive places\n"})
+os.remove(gone)
+with open(RECORD, "w") as f:
+    json.dump({**known, older: hashlib.sha256(b"last month's copy\n").hexdigest()}, f)
+plan, done = (run(PY, f"{HERE}/install.py", *x, **at).stdout for x in ([], ["--write"]))
+with open(older) as f, open(edited) as g:
+    t("install: a second run updates an untouched older copy, keeps an edited one, and leaves out what was deleted",
+      ("last month" in f.read(), g.read(), os.path.exists(gone), f"WOULD UPDATE  {older}" in plan, f"UPDATED  {older}" in done, f"KEPT  {edited}" in done, f"LEFT OUT  {gone}" in done), (False, "my sensitive places\n", False, True, True, True, True))
+os.remove(edited)
+shutil.rmtree(f"{home}/.agents/skills/swarm")
+with open(RECORD) as f:
+    known = json.load(f)
+with open(RECORD, "w") as f:
+    json.dump({k: v for k, v in known.items() if not k.endswith("swarm.sh")}, f)
+run(PY, f"{HERE}/install.py", "--write", **at)
+t("install: an edited file moved aside is written fresh, and a deleted skill stays out whole", (os.path.exists(edited), os.path.exists(f"{home}/.agents/skills/swarm")), (True, False))
+put("/", {edited: "mine\n", RECORD: "[]"})
+broken = run(PY, f"{HERE}/install.py", "--write", **at)
+with open(edited) as f:
+    t("install: a damaged record overwrites nothing", (broken.returncode, f.read()), (0, "mine\n"))
 shutil.rmtree(home)
 
 home = put(tempfile.mkdtemp() + "/my home", {".agents/skills/correct/SKILL.md": "mine\n", ".codex/AGENTS.override.md": "x\n"})

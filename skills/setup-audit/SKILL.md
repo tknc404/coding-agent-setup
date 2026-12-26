@@ -3,7 +3,7 @@ name: setup-audit
 description: Check an agent setup for too much or too little and propose cuts. Runs the context budget, then the built-in prompt audit. Use monthly, when the setup feels slow or costly, or before adding rules, skills or hooks.
 ---
 
-Report first; change nothing unless asked. HOW-I-WORK.md rules 13 and 15.
+Report first; change nothing unless asked. Before a cut in a folder that Git doesn't track, such as `~/.codex` or `~/.agents`, move the old copy to a dated folder beside it, because no `git revert` can bring it back. HOW-I-WORK.md rules 13 and 15.
 
 1. **Measure.** `python3 SETUP/checks/context_budget.py <repo>` for each repo in use. It prints what loads in every session, in words and tokens, and fails on too much (over budget, a sentence loaded twice) or too little (no root map). Its warnings name dead paths and code folders with no map.
 2. **Audit the words.** Read everything that loads in every session and every scheduled prompt. List, each with file:line, why and a proposed edit: stale facts, rules that contradict each other, and wording written for weaker models (shouting, "think step by step", helpers by default, a reviewer on every step, generic double-check rituals, token or time limits the agent can't see, no place to report a broken task). Source: Anthropic, [Unhobbling agent harnesses](https://claude.dev/blog/unhobbling-agent-harnesses/), Dec 8, 2026.

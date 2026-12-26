@@ -52,7 +52,7 @@ When something goes wrong, fix it at the highest layer that can hold it:
     Enforced by: `pre-push` blocks red pushes; `risk.py` sets the least review; `ready.py` holds a merge that is not ready; branch rules.
 
 11. **Don't block on me.** Reversible work: do it and report. Ask only before what can't be undone or leaves my hands: send, post, buy, delete for good, change access, touch production. Batch questions into one message, the agent's pick first with one line of why, leaving room for my own words.
-    Enforced by: Codex approval settings.
+    Enforced by: your tool's approval settings.
 
 12. **Waits are scheduled, loops are bounded.** Waiting on CI or a run: a scheduled wake-up, never a sleep loop. A goal loop only when the goal and the check are the same thing (tests pass), with a turn cap.
     Enforced by: judgment.

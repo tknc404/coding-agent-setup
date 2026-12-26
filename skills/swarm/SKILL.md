@@ -15,7 +15,7 @@ The default is one focused agent (HOW-I-WORK.md rule 9; Dec 23, 2026). Swarm onl
 | Everything else: one thread of reasoning, a big task whose parts affect each other, edits to shared files | Solo | Do it in the main session. Most coding is this. |
 | 2-8 independent reads (sources, folders, logs, angles) | Fan-out | Several subagent calls in one message, the `researcher` role (it sets its own model), each returns only the conclusion with file:line or links. All read the same pinned commit. |
 | Changes in separate areas, or rival takes on one hard change | Parallel writers | Git flow below: one branch and worktree per writer. |
-| 8 or more items, or a fan-out you'll repeat | A script that starts one `codex exec` per item | Cap how many run at once. Say the count and rough cost first. |
+| 8 or more items, or a fan-out you'll repeat | A script that starts one `codex exec` per item, or your tool's own command for a run without a chat | Cap how many run at once. Say the count and rough cost first. |
 
 Two ways to swarm: **fan out** (each agent owns a different slice; merge all) or **race** (several agents attempt the same thing). Before a race starts, write down how the winner is picked: `first pass` (first that passes the check), `rank all`, or `best-of`. For best-of on a hard artifact, use pstack's `arena` method (hidden rubric, rivals on different angles, fresh judge, graft the best ideas onto one base; never average).
 
@@ -32,7 +32,7 @@ Two ways to swarm: **fan out** (each agent owns a different slice; merge all) or
 Each subagent starts cold. Give it: the goal, what is already known, its worktree path and the files it owns, the test command, what to hand back (format, length cap), and what not to do (no pushes, no installs, no edits outside its worktree). Same brief shape for each sibling, so they share the prompt cache. Every report opens with `PASS`, `ISSUES` (every provable issue, not just the first) or `BLOCKED`, plus evidence: the commit it checked and the command it ran. A report without evidence is respawned once; a second miss is a gap, and a gap never counts as a pass.
 
 ## 4. Budget before you launch
-Up to 8 helpers at once: go, and report the count and tokens after. More: say the count and rough cost first. Each helper does its own model work, so a swarm always costs more than one agent. Codex's own cap is `agents.max_concurrent_threads_per_session`.
+Up to 8 helpers at once: go, and report the count and tokens after. More: say the count and rough cost first. Each helper does its own model work, so a swarm always costs more than one agent. In Codex the cap is `agents.max_concurrent_threads_per_session`.
 
 ## 5. Report
 The shape used, how many agents, which branches merged or were skipped and why, test output on the merged result, the PR link, and what was not checked. Subagent reports are claims: spot-check the load-bearing ones yourself.

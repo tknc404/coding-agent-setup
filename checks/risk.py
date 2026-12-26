@@ -10,7 +10,7 @@ import argparse, os, re, subprocess, sys
 
 WORDS = re.compile(r"\.(md|png|jpe?g|webp|svg)$", re.I)
 TESTS = re.compile(r"(^|/)test_[^/]+\.py$|[._-](test|spec)\.\w+$|(^|/)(tests|__tests__)/")
-AGENT_RULES = re.compile(r"(^|/)(workflows|agents|skills)/.*\.md$|(^|/)(SKILL|CLAUDE|AGENTS|HOW-I-WORK)\.md$")
+AGENT_RULES = re.compile(r"(^|/)(workflows|agents|skills)/.*\.md$|(^|/)(SKILL|CLAUDE|AGENTS|GEMINI|HOW-I-WORK)\.md$")
 DANGER_PATH = re.compile(r"(^|/)(deploy|infra|\.github)/|(^|/)(\.env[^/]*|Dockerfile[^/]*)$|(^|/)(check\.sh|settings[^/]*\.json|(hooks|checks|\.githooks)/[^/]+)$|auth(?!or)|log_?in|sign_?in|credential|password|secret|token|keychain|crypt"
                          r"|pay(ment|roll|out|\.|s\.)|billing|checkout|refund|money|receipt|ledger|account|migration|schema|permission", re.I)
 DANGER_LINE = re.compile(r"rmtree|\bunlink\(|os\.remove|\brmdir\b|\brm\b['\", ]+-\w*[rf]|\bpush\b.*['\" ](-f\b|--force)|--force\b|\bchmod\b|DELETE FROM|DROP (TABLE|COLUMN)|TRUNCATE|ALTER TABLE|UPDATE \w+ SET"
@@ -18,8 +18,8 @@ DANGER_LINE = re.compile(r"rmtree|\bunlink\(|os\.remove|\brmdir\b|\brm\b['\", ]+
 LIMIT = re.compile(r"(never|don.t|do not|not) (loosen|send|post|delete|force|commit|accept|push|publish|share|skip)|ask first|without asking|no need to ask|without a yes|hard limit", re.I)
 CHECKS = re.compile(r"guard|risk|leak|secret", re.I)
 REVIEW = {"none": "no review: its own check is enough",
-          "low": "one /review",
-          "high": "/review, then the verifier agent"}
+          "low": "one review of the diff by a fresh chat (/review where the tool has it)",
+          "high": "that same review (/review where the tool has it), then the verifier agent"}
 
 
 def limits(lines, sign):

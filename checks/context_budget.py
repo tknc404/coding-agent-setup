@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Measure what Codex loads in every session, and flag too much or too little (HOW-I-WORK.md rule 15).
+"""Measure what your agent tool loads in every session, and flag too much or too little (HOW-I-WORK.md rule 15).
 
-Usage: context_budget.py [--home DIR] [--budget WORDS] REPO
+Usage: context_budget.py [--home DIR] [--file NAME] [--budget WORDS] REPO
 
 Always loaded: AGENTS.md in --home (default ~/.codex) and in REPO; AGENTS.override.md replaces it when present.
+In another tool, --home is where it keeps its instructions and --file is their name, such as ~/.gemini and GEMINI.md.
 Too much (fails): over the word budget, over Codex's 32 KiB default limit, or the same sentence in both files.
 Too little (fails): no root AGENTS.md. Warnings: a path it names that does not exist, a code folder nothing maps,
 and a skill that is installed twice.
@@ -25,8 +26,8 @@ def read(path):
         return f.read()
 
 
-def instructions(folder):
-    names = (os.path.join(folder, n) for n in ("AGENTS.override.md", "AGENTS.md"))
+def instructions(folder, name="AGENTS.md"):
+    names = (os.path.join(folder, n) for n in (["AGENTS.override.md"] if name == "AGENTS.md" else []) + [name])
     return next((p for p in names if os.path.isfile(p) and read(p).strip()), None)
 
 
@@ -51,20 +52,20 @@ def unmapped(repo, text):
             yield d
 
 
-def check(repo, home, budget):
-    files = [p for p in (instructions(home), instructions(repo)) if p]
+def check(repo, home, budget, name="AGENTS.md"):
+    files = [p for p in (instructions(home, name), instructions(repo, name)) if p]
     texts = [read(p) for p in files]
     total, fails, warns = sum(map(words, texts)), [], []
     if total > budget:
         fails.append(f"too much: {total} words load in every session, budget {budget}. Move rules into the folder they govern, or into a skill")
     size = sum(len(t.encode()) for t in texts)
-    if size > CODEX_LIMIT:
+    if name == "AGENTS.md" and size > CODEX_LIMIT:
         fails.append(f"too much: {size} bytes, and Codex stops reading at {CODEX_LIMIT} by default (project_doc_max_bytes)")
     if len(texts) == 2:
         fails += [f"too much: the same sentence loads twice: {s[:80]}" for s in sorted(sentences(texts[0]) & sentences(texts[1]))]
-    root = instructions(repo)
+    root = instructions(repo, name)
     if not root:
-        fails.append("too little: no root AGENTS.md, so nothing tells the agent what lives where")
+        fails.append(f"too little: no root {name}, so nothing tells the agent what lives where")
     else:
         warns += [f"dead path in {os.path.basename(root)}: {p}" for p in dead_paths(read(root), repo)]
         warns += [f"too little: {d}/ holds code and nothing maps it" for d in unmapped(repo, read(root))]
@@ -77,10 +78,11 @@ def check(repo, home, budget):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--home", default=os.environ.get("CODEX_HOME") or "~/.codex")
+    p.add_argument("--file", default="AGENTS.md")
     p.add_argument("--budget", type=int, default=4100)
     p.add_argument("repo", nargs="?", default=".")
     a = p.parse_args()
-    total, rows, fails, warns = check(os.path.abspath(a.repo), os.path.expanduser(a.home), a.budget)
+    total, rows, fails, warns = check(os.path.abspath(a.repo), os.path.expanduser(a.home), a.budget, a.file)
     print(f"Always loaded: {total} words (budget {a.budget}, about {round(total * 1.35)} tokens)")
     for line in [f"  {n:5}  {path}" for n, path in rows] + [f"WARN {w}" for w in warns] + [f"FAIL {f}" for f in fails]:
         print(line)

@@ -5,7 +5,7 @@ New code carries no comments. A comment, or a block of comment lines, survives o
 lives: a link, a dated decision such as (Dec 15, 2026), or the file that holds it (AGENTS.md, a workflow, a skill). Excuse words never pass, in comments or in instruction files, and
 neither do all-caps boosters (IMPORTANT, MUST, NEVER...) in instruction files.
 
-  no_comments.py                 PostToolUse hook (Codex: apply_patch; Claude Code: Edit, Write, MultiEdit): reads the event on stdin
+  no_comments.py                 PostToolUse hook (Codex: apply_patch; Claude Code: Edit, Write, MultiEdit; Gemini CLI: replace, write_file): reads the event on stdin
   no_comments.py --diff BASE     lines added since BASE (git), for CI on a repo with old comments; exit 1 on any problem
   no_comments.py --all           every tracked file, for CI on a repo already clean; exit 1 on any problem
 """
@@ -14,7 +14,7 @@ import json, os, re, subprocess, sys
 HASH = {".py", ".sh", ".bash", ".zsh", ".rb"}
 SLASH = {".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".css", ".scss", ".go", ".java", ".swift", ".kt", ".c", ".h", ".cpp", ".rs"}
 MARKUP = {".html", ".htm", ".vue", ".svelte"}
-RULES = {"CLAUDE.md", "AGENTS.md", "HOW-I-WORK.md", "SKILL.md", "DESIGN.md"}
+RULES = {"CLAUDE.md", "AGENTS.md", "GEMINI.md", "HOW-I-WORK.md", "SKILL.md", "DESIGN.md"}
 TOOLING = re.compile(r"^#!|coding[:=]|noqa|type:\s*ignore|pragma|fmt:\s*(on|off)|shellcheck|eslint-|prettier-ignore|@ts-|SPDX-License", re.I)
 MONTH = r"(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? \d{1,2}, \d{4}"
 CITED = re.compile(rf"https?://|{MONTH}|\b\d{{4}}-\d\d-\d\d\b|\b[\w./-]+\.md\b")
@@ -124,11 +124,11 @@ def hook(event):
         found = [p for f, lines in patched(inp.get("command", "")).items() for p in problems(f, lines)]
         return {"decision": "block", "reason": "No comments (HOW-I-WORK.md):\n" + "\n".join(found[:10]) + "\n" + HOW} if found else None
     path = inp.get("file_path", "")
-    if tool == "Edit":
+    if tool in ("Edit", "replace"):
         lines = added(inp.get("old_string", ""), inp.get("new_string", ""))
     elif tool == "MultiEdit":
         lines = [x for e in inp.get("edits", []) for x in added(e.get("old_string", ""), e.get("new_string", ""))]
-    elif tool == "Write":
+    elif tool in ("Write", "write_file"):
         lines = added(head_version(path), inp.get("content", ""))
     else:
         return None

@@ -21,14 +21,20 @@ def question(prompt):
     return text if 0 < len(text) <= LONGEST and text[0] not in "/<!#" and "```" not in text and ASKS.search(text) and not REQUEST.search(text) else ""
 
 
+def say(event, text):
+    """Gemini CLI takes only JSON here; Codex and Claude Code take plain text: https://geminicli.com/docs/hooks/reference"""
+    print(json.dumps({"hookSpecificOutput": {"additionalContext": text}}) if event.get("hook_event_name") == "BeforeAgent" else text)
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
-    asked = question(json.load(sys.stdin).get("prompt") or "")
+    event = json.load(sys.stdin)
+    asked = question(event.get("prompt") or "")
     if not asked or not os.path.exists(GRAPH): return
     lookup = subprocess.Popen([sys.executable, GRAPH, "find", *re.findall(r"\w+", asked), *(["--vault", VAULT] if VAULT else [])], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, encoding="utf-8", errors="replace", start_new_session=True)
     try: found = lookup.communicate(timeout=WAIT)[0].strip()
-    except subprocess.TimeoutExpired: return print(LATE)
-    if lookup.returncode == 0 and found: print(NOTE.replace("GRAPH find WORDS", f'"{GRAPH}" find WORDS' + (f' --vault "{VAULT}"' if VAULT else "")) + f"\n\n{found}")
+    except subprocess.TimeoutExpired: return say(event, LATE)
+    if lookup.returncode == 0 and found: say(event, NOTE.replace("GRAPH find WORDS", f'"{GRAPH}" find WORDS' + (f' --vault "{VAULT}"' if VAULT else "")) + f"\n\n{found}")
 
 
 if __name__ == "__main__": main()

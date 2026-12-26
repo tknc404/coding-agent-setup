@@ -23,6 +23,9 @@ The people and repos behind this setup, and what I took from each. Ideas are cre
 | [cursor/plugins, pstack folder](https://github.com/cursor/plugins/tree/main/pstack) | MIT | `sharpen` and `correct` are changed copies. The best single pack to read |
 | [mattpocock/skills](https://github.com/mattpocock/skills) | MIT | Ideas: codebase design, glossary format |
 | [omaribrahim6/ostack](https://github.com/omaribrahim6/ostack) | MIT | The idea behind `bites.py`: a fix's test must fail on the old code. Also its six bugs, as a model test |
+| [michael-denyer/pstack-claude](https://github.com/michael-denyer/pstack-claude) | MIT | pstack carried over to Claude Code, Codex, Gemini, Grok Build and more. For anyone who wants the whole pack in another tool. Nothing copied |
+| [chhoumann/t3-pstack](https://github.com/chhoumann/t3-pstack) | MIT | pstack for T3 Code, made from pstack-claude. Nothing copied |
+| [pingdotgg/t3code](https://github.com/pingdotgg/t3code) | MIT | The app that t3-pstack runs in, and the code ostack's six bugs come from. Nothing copied |
 | [RinDig/icm-architect](https://github.com/RinDig/icm-architect) | MIT | Ideas in `map-repo`: folders as the architecture, and the cold walk test |
 | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | MIT | Read and compared. Nothing copied |
 | [garrytan/gstack](https://github.com/garrytan/gstack) | MIT | Read and compared. Nothing copied |
@@ -32,6 +35,8 @@ The people and repos behind this setup, and what I took from each. Ideas are cre
 | [openai/codex](https://github.com/openai/codex) | Apache 2.0 | Codex itself, and its hook and session formats |
 | [astral-sh/ruff](https://github.com/astral-sh/ruff) | MIT | The Python linter in `check.sh` |
 | [Yelp/detect-secrets](https://github.com/Yelp/detect-secrets) | Apache 2.0 | The secret scan in `check.sh` |
+
+**How the pstack family fits together:** Lauren Tan's pstack came first. pstack-claude carries it to other tools, and t3-pstack builds on that for T3 Code. ostack is a much smaller take on pstack, with its review brief adapted from t3-pstack.
 
 ## Worth reading in full
 - Lauren Tan, [All Code Is Slop (Except Mine)](https://www.youtube.com/watch?v=O_zcc6Xl12g), Nov 11, 2026. If you watch one thing, watch this.

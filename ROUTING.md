@@ -23,7 +23,9 @@ Raise effort before moving to a dearer model. When unsure between two rows, take
 - **The main chat does not switch by itself.** Set it once in the picker or `config.toml`. The docs suggest [Sol for everyday work](https://learn.chatgpt.com/docs/models).
 - **Review size is a script.** `python3 checks/risk.py` reads the change and names the least review it needs: none, low or high. Go higher when a mistake would cost more than its word list knows, never lower. Put your own sensitive places in `DANGER_PATH` and `DANGER_LINE`.
 
-Model names on Dec 26, 2026: `gpt-6.3-astra`, `gpt-6.2-sol`, `gpt-6.1-terra`, `gpt-6-luna`. Your picker may show older ones. Use what it shows.
+**In another tool:** the table above still holds. Give the `researcher` helper that tool's mid model and the `verifier` helper its strongest one at low effort, and say which names you used. `HARNESSES.md` says where a helper's model is set.
+
+Codex model names on Dec 26, 2026: `gpt-6.3-astra`, `gpt-6.2-sol`, `gpt-6.1-terra`, `gpt-6-luna`. Your picker may show older ones. Use what it shows.
 
 ## What was measured, and what wasn't
 

@@ -16,9 +16,15 @@ def own_words(prompt):
     return 0 if prompt[:1] in "/$<" else len(PASTED.sub(" ", prompt).split())
 
 
+def say(event, text):
+    """Gemini CLI takes only JSON here; Codex and Claude Code take plain text: https://geminicli.com/docs/hooks/reference"""
+    print(json.dumps({"hookSpecificOutput": {"additionalContext": text}}) if event.get("hook_event_name") == "BeforeAgent" else text)
+
+
 def main():
-    if own_words(json.load(sys.stdin).get("prompt") or "") >= LONG:
-        print(NOTE)
+    event = json.load(sys.stdin)
+    if own_words(event.get("prompt") or "") >= LONG:
+        say(event, NOTE)
 
 
 if __name__ == "__main__":

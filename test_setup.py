@@ -51,11 +51,27 @@ t("no_comments: a comment the patch only moves or removes passes", [comment(PATC
 t("no_comments: each file in a patch is judged by its own type", [comment("*** Begin Patch\n*** Add File: " + x + "\n*** End Patch") for x in ("n.md\n+# Title", "a.js\n+// why", "AGENTS.md\n+- NEVER push.")], ["pass", "block", "block"])
 
 
+
+def gemini(tool, **given):
+    r = run(PY, f"{HERE}/checks/no_comments.py", given=json.dumps({"hook_event_name": "AfterTool", "tool_name": tool, "tool_input": {"file_path": "/x/a.py", **given}}))
+    return json.loads(r.stdout)["decision"] if r.stdout else "pass"
+
+
+t("no_comments: Gemini CLI's edits are judged the same way", [gemini("write_file", content="x = 1  # why"), gemini("replace", old_string="x = 1", new_string="x = 1  # why"), gemini("replace", old_string="x = 1", new_string="x = 2")], ["block", "block", "pass"])
+
 def shaped(prompt):
     return bool(run(PY, f"{HERE}/checks/shape.py", given=json.dumps({"prompt": prompt})).stdout)
 
 
 t("shape: only a long message in the user's own words gets the reminder", [shaped(x) for x in ("fix it " * 30, "fix it", "", "$sharpen " + "fix it " * 30, "why?\n```\n" + "log line " * 60 + "\n```")], [True, False, False, False, False])
+
+def heard(script, prompt, **env):
+    r = run(PY, f"{HERE}/{script}", given=json.dumps({"hook_event_name": "BeforeAgent", "prompt": prompt}), **env)
+    return json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"] if r.stdout else ""
+
+
+t("shape: Gemini CLI gets the reminder as JSON, and nothing for a short message", ["Heard:" in heard("checks/shape.py", "fix it " * 30), heard("checks/shape.py", "fix it")], [True, ""])
+
 
 def size(*changes):
     return [risk.level({f: [line]})[0] for f, line in changes]
@@ -77,14 +93,15 @@ def bites(test):
 t("bites: tells a test that catches the bug from one that proves nothing and from none", [bites(x) for x in ("import m\nassert m.half(3) == 1.5\n", "import m\nassert m.half(4) == 2\n", None)], [0, 1, 2])
 
 
-def budget(files, home=None):
-    r = run(PY, f"{HERE}/checks/context_budget.py", "--home", put(tempfile.mkdtemp(), home or {}), put(tempfile.mkdtemp(), files), HOME=tempfile.mkdtemp())
+def budget(files, home=None, extra=()):
+    r = run(PY, f"{HERE}/checks/context_budget.py", *extra, "--home", put(tempfile.mkdtemp(), home or {}), put(tempfile.mkdtemp(), files), HOME=tempfile.mkdtemp())
     return r.returncode, [line[:15] for line in r.stdout.splitlines() if line.startswith(("FAIL", "WARN"))]
 
 
 LONG = "Every helper report ends with one line that says what was checked and what was not checked at all."
 t("context_budget: a small map passes; none, too long or over Codex's byte limit fails", [budget(x)[0] for x in ({"AGENTS.md": "# Map\n"}, {}, {"AGENTS.md": "word " * 5000}, {"AGENTS.md": "x" * 33000})], [0, 1, 1, 1])
 t("context_budget: a sentence in both files fails, and the override file is the one counted", [budget({"AGENTS.md": LONG}, {"AGENTS.md": LONG})[0], budget({"AGENTS.md": "word " * 5000, "AGENTS.override.md": "# Map"})[0]], [1, 0])
+t("context_budget: another tool's instruction file is measured by its name", [budget({"GEMINI.md": "word " * 5000}, extra=x)[0] for x in (("--file", "GEMINI.md"), ("--file", "GEMINI.md", "--budget", "6000"))] + [budget({"GEMINI.md": "word " * 5000, "AGENTS.override.md": "# Map"}, extra=("--file", "GEMINI.md"))[0], budget({"AGENTS.md": "# Map"}, extra=("--file", "GEMINI.md"))[0], budget({"GEMINI.md": "x" * 33000}, extra=("--file", "GEMINI.md"))[0]], [1, 0, 1, 1, 0])
 t("context_budget: warns about a dead path and an unmapped code folder", budget({"AGENTS.md": "See `app/gone.py`.", "lib/a.py": "", "lib/b.py": "", "lib/c.py": ""}), (0, ["WARN dead path ", "WARN too little"]))
 
 
@@ -164,6 +181,7 @@ found = run(PY, f"{HERE}/vault/graph.py", "find", "deadline", "cut-off", "--vaul
 t("vault: find returns the passage with its file, and never opens a private folder", ("Friday noon" in found, "Work/Plan.md" in found, "SECRET" in found), (True, True, False))
 asked = run(PY, f"{HERE}/vault/recall.py", given=json.dumps({"prompt": "when is the report cut-off?"}), RECALL_VAULT=vault, **cache).stdout
 quiet = run(PY, f"{HERE}/vault/recall.py", given=json.dumps({"prompt": "Fix the report"}), RECALL_VAULT=vault, **cache).stdout
+t("recall: Gemini CLI gets the passage as JSON", "Friday noon" in heard("vault/recall.py", "when is the report cut-off?", RECALL_VAULT=vault, **cache), True)
 t("recall: a short question gets the passage, a task gets nothing", ("Friday noon" in asked, quiet), (True, ""))
 t("redact: labelled secrets go, ordinary text stays", run(PY, f"{HERE}/vault/redact.py", given="my pass" + "word is Hunter2x. PR 97 is open.").stdout, "my pass" + "word is [removed] PR 97 is open.")
 t("session_notes: check runs with no sessions and writes nothing", (run(PY, f"{HERE}/vault/session_notes.py", "check", CODEX_HOME=(empty := tempfile.mkdtemp()), NOTES_DIR=vault).returncode, os.listdir(empty)), (0, []))
@@ -251,6 +269,7 @@ broken = []
 for path in glob.glob(f"{HERE}/*.md"):
     with open(path, encoding="utf-8") as f:
         broken += [(os.path.basename(path), link) for link in re.findall(r"\]\((?!https?:|#)([^)]+)\)", f.read()) if not os.path.exists(f"{HERE}/{link}")]
+t("docs: HARNESSES.md covers each piece it promises", len(re.findall(r"(?m)^\| \d\. .*`.*\|$", open(f"{HERE}/HARNESSES.md").read())), 8)
 t("docs: every link to a file here works", broken, [])
 
 print("all passed" if not failed else f"{failed} failed")

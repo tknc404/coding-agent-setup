@@ -1,6 +1,6 @@
 # Start here
 
-For the agent setting this up, in any tool: Codex, Claude Code, Cursor, Grok, Gemini or another. You are not copying this repo. You are giving the tool you run in the same way of working: keep what it already has, change what differs, and add what is missing. Work through the steps in order. Each ends with a proof; show it before moving on.
+For the agent setting this up, in any tool: Codex, Claude Code, Cursor, Grok, Gemini or another. You are not copying this repo. You are giving the tool you run in the same way of working: keep what it already has, change what differs, and add what is missing. Work through the steps in order. Each ends with a proof; show it and carry on.
 
 ## The principle: small team, big-team standards
 This is a setup for one person, sometimes a few, on small and fairly new code. Take the principles of large engineering teams, not their process:
@@ -18,21 +18,40 @@ When a step here costs more time than the mistake it prevents, say so and skip i
 
 **Done when:** every step below shows its proof, or says "Not verified" and why.
 
-**Work through this the same way:** after each step, show what changed in a line or two and carry on. Don't save it all for the end.
+## Run it in one go
+Go from step 1 to step 12 without waiting for your user. The end is the same wherever you start; only the amount of work differs.
+
+- **Start from the newest version.** Run `git pull` in this repo first. If you can't, say which commit you used.
+- **Read the rules already here first, in a command of their own.** Look only in the instruction files and skills, find any folder you must never open, and only then look at anything else. Leave those out of every listing, search and backup.
+- **Work out where you are starting:**
+
+| What you find | What to do |
+|---|---|
+| Nothing set up | Every step in full |
+| Set up from this repo before | The same steps. In Codex, `install.py` updates each file still as it was installed. Go through the ones it lists as `KEPT` |
+| Pieces from emails, guides or another setup | Go by what each piece does, not its name. For a file of the same name, start from this repo's version and add back your user's own facts, their company's rules and anything they wrote. Take out the old copy of a rule, skill or hook once the new one does its job |
+| You can't tell who wrote something | Treat it as your user's. Keep it, and put it on the question list |
+
+- **Back up first.** Copy each file you will change to one dated folder beside your tool's own, such as `~/.codex/backup-DATE`, not inside a skills folder. Never overwrite a file already in a backup: on a second run, start a new folder. Move what you take out there too, and delete nothing.
+- **Keep your place.** Put the steps in your own to-do list. If you lose track or run out of room, start again at step 1: a finished step shows up as "same".
+- **Work on a branch in your user's repo,** in a separate worktree so their unfinished changes stay as they are. Commit there, and don't push or merge it. Until they do, say plainly that `main` has no checks yet.
+- **When a proof can't be had here**, show the nearest one and write "Not verified" beside it. Common cases: your tool isn't signed in (`codex debug prompt-input` still prints the rules and skills Codex would load), the repo has no remote or CI, a step needs a real pull request (say so, or use a stand-in), or there is nobody to start a new chat (do the check yourself and say so).
+- **Ask once, at the end.** Leave these off until your user says yes: scheduled jobs, notes of past sessions, connecting or disconnecting an account, and anything company policy may forbid, such as outside code or sites. The skills in this repo are only text, so install them all, and say that `review-link` opens links. Trusting hooks is theirs to do, so install the hooks and say they are waiting. Step 9's download is fine on a personal computer with no policy in sight. On a work computer, leave it for the list.
+- **A step that doesn't apply** (no repo yet, no notes) is done when you say so in one line. A step that fails twice goes on the final list, and the rest carries on.
+- **Finish with one table:** step, what you found, what you changed, proof. Under it, the questions with your pick first, then what only your user can do. After each step a line or two is enough.
 
 ## Before you change anything
-- **Company policy comes first.** Ask your user once, in one batch, about anything here that policy may cover: running hooks, scheduled jobs, keeping notes of past sessions, reading outside sites, downloading `check.sh`'s tools. If they are away, do everything else, leave those off, and put the questions at the end. The Git `pre-push` hook only runs the repo's own tests, so it needs no answer first.
+- **Company policy comes first.** Policy may cover hooks, scheduled jobs, notes of past sessions, outside sites and the tools `check.sh` downloads. Where you know the policy, follow it. Where you don't, do as "Run it in one go" says. The Git `pre-push` hook only runs the repo's own tests, so it needs no answer first.
 - **This is one-way.** Copy from this repo. Never send anything from your environment to it.
 - **Don't take it as true.** It was built and used with Claude Code, then adapted for Codex. For any other tool, `HARNESSES.md` says where each piece goes. The status table at the end says what was tested. Where your environment disagrees, your environment wins.
 - **Keep what works.** If a setup already exists, improve it. Don't rebuild it.
-- **If you were given earlier copies of these files or guides, these win.** Anything in them that isn't here was replaced or dropped on purpose, so don't go back to them. Remove what an earlier version may have left: a separate close-out skill, a set of planning documents for each project, a second tool that records sessions, one fixed model for every helper, and tags on rules. One correction to them: Codex reads personal skills from `~/.agents/skills`, [not `~/.codex/skills`](https://learn.chatgpt.com/docs/build-skills).
-
-- **Set up from here before?** Pull the newest version and go through the steps again; the comparison keeps it short. In Codex, `install.py --write` updates every file still as it was installed and leaves the rest. With no `installed.json` in the setup folder, or in another tool, nothing recorded how files were installed: compare each `KEPT` file with this version, move the old copy aside if your user never changed it, and run the installer again. It tells you how to get back a file you deleted.
+- **If you were given earlier copies of these files or guides, these win.** Anything in them that isn't here was replaced or dropped on purpose, so don't go back to them. Remove what an earlier version may have left: a separate close-out skill, a set of planning documents for each project, a second tool that records sessions, one fixed model for every helper, and tags on rules. One correction to them: the place for personal skills in Codex is [`~/.agents/skills`](https://learn.chatgpt.com/docs/build-skills). Codex CLI 0.180.0 still lists the ones in `~/.codex/skills` too, so an old copy left there shows up twice.
+- **Files listed as `KEPT` by `install.py`:** with no `installed.json` in the setup folder, or in another tool, nothing recorded how files were installed. A `KEPT` file that matches an earlier version in this repo's history (`git log -p -- FILE`) was never edited: move it to the backup and run the installer again. Otherwise merge. The installer fills in paths in `AGENTS.md`, `hooks.json` and some skills, so those match no version: merge them by hand. Expect the files that hold your user's facts, such as `AGENTS.md`, `risk.py` and `vault`, to be `KEPT` on every later run. Bring in only what changed here since. The installer tells you how to get back a file you deleted.
 
 ## 1. Take stock and compare
 Say which tool you are and its version. List what is already there: instruction files, skills, hooks, helper agents, checks in CI, scheduled jobs. Then fill in the comparison table in `HARNESSES.md`: for each of the eight pieces, is it the same, better, different or missing? Only the last two get changed in the steps below, and a step whose piece is already covered is done. Then run `python3 checks/context_budget.py <your main repo>` and keep the number. Outside Codex, add where your tool keeps its instructions, such as `--home ~/.gemini --file GEMINI.md`.
 
-*Proof: the filled-in table, shown before any change.*
+*Proof: the filled-in table, made before any change. Post it and carry on; the short version goes in your last message.*
 
 ## 2. Read the method
 Read `HOW-I-WORK.md`. Note any rule that company policy or a team's rules override, mainly 4 (comments), 10 (merging) and 11 (asking first).
@@ -68,10 +87,10 @@ ignore_default_excludes = false
 - Turn on GitHub's secret scanning and push protection where you can. `check.sh` doesn't look at old history.
 - Pin each GitHub Action to a full commit and give the workflow `permissions: contents: read`. A tag can be moved to different code later. This repo's `tests.yml` shows both.
 - Copy `checks/no_comments.py` into the repo if its `check.sh` runs it.
-- Copy `checks/pre-push` into the repo's hooks folder. It lets a commit with no `check.sh` through, so add that file first. For all repos at once, `git config --global core.hooksPath <folder>` works too, but it switches off hooks that repos keep in `.git/hooks`.
+- Copy `checks/pre-push` into the folder `git rev-parse --git-path hooks` names. If a `pre-push` is already there, keep it and add this one's check to it, or put it on the list. It lets a commit with no `check.sh` through, so add that file first. For all repos at once, `git config --global core.hooksPath <folder>` works too, but it switches off hooks that repos keep in `.git/hooks`.
 - Put your sensitive places in `DANGER_PATH` and `DANGER_LINE` in `risk.py`: production, saved data, permissions, deploys. Edit the installed copy, `~/.codex/setup/checks/risk.py`, because that is the one the rules run (in another tool, wherever you put it).
 
-*Proof: a push with a failing test is refused, and `risk.py` says high on a change to one of your sensitive places.*
+*Proof: a push with a failing test to a throwaway local copy (`git init --bare`), never to the real remote, is refused, and `risk.py` says high on a change to one of your sensitive places. Try that change alone, because it names only one reason.*
 
 ## 5. Set the routing
 Read `ROUTING.md`. Put the model names your picker shows into the two installed helper files (`~/.codex/agents/` in Codex), and run the six-bug test in `ROUTING.md`. Until it has run, a cheaper model only does bulk reading.
@@ -96,13 +115,13 @@ Standard for anyone who keeps notes; skip it otherwise. For a folder of Markdown
 
 1. In the notes folder, make a file named `.graph-skip` with the folders it must never open, one name per line. Do this before the first search.
 2. Run `python3 graph.py find WORDS --vault "PATH"`. It needs no model and no server.
-3. Set `RECALL_VAULT` to that folder, so the hook looks up short questions by itself.
+3. Set `RECALL_VAULT` to that folder where your tool's hooks can read it, such as the `recall.py` command in `hooks.json`, so the hook looks up short questions by itself.
 4. Add 6 to 12 words the document itself would use to each search. On 96 test questions, plain word search found 46 answers with the question as typed and 86 with better words.
 
-5. Connect them. Copy the folder and try it there first: `python3 graph.py sync --dry --vault "COPY"` shows what it would link, and the same without `--dry` does it. Then back up the real folder, run it there, and schedule it daily. It links files that name each other, colours the graph by folder and draws `Map.canvas` for Obsidian, and it edits only inside its own marked block. Give each main folder an index note with the folder's name. PDFs need `pdftotext`.
+5. Connect them. Copy the folder, without the ones in `.graph-skip`, and try it there first: `python3 graph.py sync --dry --vault "COPY"` shows what it would link, and the same without `--dry` does it. It adds a block of links to the notes themselves, so in a one-go run stop at the copy and put the real folder and a daily run on the question list. On a yes, back up the real folder the same way, run it there and schedule it. It links files that name each other, colours the graph by folder and draws `Map.canvas` for Obsidian, and it edits only inside its own marked block. Give each main folder an index note with the folder's name. PDFs need `pdftotext`.
 6. List where else facts live, such as trackers, wikis and spreadsheets, and write a script that brings the most used one into notes. That helped search more than any change to the search itself.
 
-*Proof: write 20 questions you really ask, score them with `graph.py eval`, and show the score. A second `sync` changes nothing. Then ask a new session a few of them without mentioning notes: it should look, name the file and date, and say "not on file" when it isn't.*
+*Proof: write 20 questions you really ask (fewer when there are only a few notes), score them with `graph.py eval`, and show the score. A second `sync` of the copy changes nothing. Then ask a new session a few of them without mentioning notes: it should look, name the file and date, and say "not on file" when it isn't.*
 
 ## 8. Save past sessions as notes (optional, ask first)
 These notes are new records of work, so get a clear yes on whether they may be kept, where, and for how long. The script reads Codex's session files; for another tool, check first whether it keeps its own history. Then set `NOTES_DIR` and run `python3 session_notes.py check`, which writes nothing and lists what it would read. Save one session with `now`, compare the note with the session, and only then schedule `run` once a day. About 1 line in 10 needed correcting when this was measured, so treat notes as leads.
@@ -131,9 +150,9 @@ You just added things, so look for what is too much. Do this before you call the
 2. Fix what is clearly unneeded and easy to undo. Ask your user first about anything they set up themselves, and anything that can't be undone.
 3. Run its steps 1 to 3 again. You are done when a run finds nothing worth changing, or after three rounds. Say what is left and why.
 
-Then set it to repeat once a month, one job only. If something like it already runs, add to that. Use your tool's own scheduler, on the cheapest model that passes your test in `ROUTING.md`. A run with nobody watching only reports: it changes nothing and speaks up only when it found something. With no scheduler, put a dated reminder where your user already looks.
+Then propose that it repeats once a month, one job only, and put it on the question list. Set it up on a yes. If something like it already runs, add to that. Use your tool's own scheduler, on the cheapest model that passes your test in `ROUTING.md`. A run with nobody watching only reports: it changes nothing and speaks up only when it found something. With no scheduler, put a dated reminder where your user already looks.
 
-*Proof: three word counts (from step 1, before this step's cuts, and after them); what was cut; and the date of the next run.*
+*Proof: three word counts (from step 1, before this step's cuts, and after them); what was cut; and the date the monthly run would start.*
 
 ## 11. Close the ways in (ask before you connect or switch on anything)
 An agent is risky when it has all three at once: private data, text from outside, and a way to send things out ([Simon Willison](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/)). No filter catches every planted instruction, so take one of the three away.

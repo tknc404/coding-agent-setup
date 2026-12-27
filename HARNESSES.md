@@ -46,7 +46,7 @@ Read in each tool's own documentation on Dec 26, 2026. These move often, so chec
 
 **One copy where you can.** Four of the five read skills from `~/.agents/skills`, and most read `AGENTS.md` in a repo. Keep one real file, and link or import it for a tool that wants another name.
 
-**Look for the name before you add a skill.** Tools read several skill folders, and when two hold the same name, one can hide the other, or both show up. If your user already has that skill, improve theirs where it is.
+**Look for the name before you add a skill.** Tools read several skill folders, and when two hold the same name, one can hide the other, or both show up. If your user already has that skill, improve theirs and keep one copy, in the folder your tool documents. Their facts stay; on method, this repo's version wins, and you say what changed.
 
 **Scripts:** outside Codex, copy `checks/` and `ROUTING.md`, and `vault/` if notes are wanted, to one folder such as `~/.agents/setup`. Write that path wherever the standing lines and skills say `SETUP`.
 

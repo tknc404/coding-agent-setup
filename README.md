@@ -2,9 +2,24 @@
 
 How I set up coding agents: the method, the scripts that enforce it, which model does what, and where the ideas came from. Hand it to any coding agent, and it rebuilds the same way of working in its own tool, changing only what is missing or different.
 
-**Handing this to an agent?** Give it this line:
+## Copy this into any agent
+The same prompt works the first time, on a half-finished setup, and every time you want the newest version. Run it where the agent can reach your home folder, inside your main repo if you have one.
 
-> Read START-HERE.md in this repo and follow it in order. Compare it with what is already set up here, and change only what is missing or different.
+Before you walk away, check your agent's permission setting. It needs to write to your home folder and reach GitHub. Codex starts out asking first, so either allow both for this one chat, if your company permits it, or stay for the first few approvals.
+
+```
+Bring your setup to the state described in https://github.com/tknc404/coding-agent-setup, in one go.
+
+1. Get the newest version: clone it to ~/.agents/coding-agent-setup, or pull if it is already there. If that folder is an unpacked ZIP, use it as it is and say so. Read START-HERE.md and follow every step in order, to the end.
+2. Start from whatever is here now: nothing, an older version, or pieces I gave you before from emails or files. Compare first. Add what is missing, replace what is out of date, and leave what already does the job.
+3. Before you list or open any of my other files, read my instruction files and skills for folders you must never open, and stay out of them. Keep what is mine: my facts, my company's rules and anything I wrote or changed. Back up a file before you change it.
+4. Don't stop to ask me. When something needs my answer, leave it off, carry on with the rest, and put all the questions in one list at the end with your pick first. Never send, publish, merge, spend or delete anything for good.
+5. You are done when every step shows its proof, or says "Not verified" and why. End with one table: step, what you found, what you changed, proof. Then list what only I can do.
+```
+
+If the agent can't open GitHub, download this repo as a ZIP, unpack it to that folder yourself, and paste the same prompt.
+
+## What is in here
 
 | Look here | For |
 |---|---|

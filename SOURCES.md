@@ -8,7 +8,7 @@ The people and repos behind this setup, and what I took from each. Ideas are cre
 |---|---|---|
 | Lauren Tan | [@poteto](https://x.com/poteto) | The order of fixes: code shape, then checks, then verification, prose last. Turn each correction into a check. Review proof, not promises |
 | Matt Pocock | [@mattpocockuk](https://x.com/mattpocockuk) | Deep modules and the deletion test. A glossary of a repo's own words |
-| Boris Cherny | [@bcherny](https://x.com/bcherny) | Let the agent test its own work by using it. Riskier changes get more review |
+| Boris Cherny | [@bcherny](https://x.com/bcherny) | Let the agent test its own work by using it. Riskier changes get more review. [`/checkup`](https://x.com/bcherny/status/2074997570317779038), the idea behind step 10 |
 | Thariq Shihipar | [@trq212](https://x.com/trq212) | Mockups and reference boards first. One thread can carry a big task |
 | Addy Osmani | [@addyosmani](https://x.com/addyosmani) | Specs with a clear done line. Change a pattern everywhere at once. Write down only what the code can't say |
 | Andrej Karpathy | [@karpathy](https://x.com/karpathy) | Agents get better where results can be checked |

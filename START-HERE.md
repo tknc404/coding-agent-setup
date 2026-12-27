@@ -123,9 +123,20 @@ To hide a skill of your own until it is called, copy `skills/swarm/agents/openai
 
 *Proof: `sharpen` still opens this repo's copy, and "tear this apart" makes a new session read `interrogate`.*
 
-## 10. Later
+## 10. Check the whole setup, cut, and check again
+You just added things, so look for what is too much. Do this before you call the setup finished:
+
+1. Run skill `setup-audit`. It starts with your tool's own checkup where there is one, then measures what loads in every session and looks for stale, repeated or conflicting instructions, skills that never run and slow hooks.
+2. Fix what is clearly unneeded and easy to undo. Ask your user first about anything they set up themselves, and anything that can't be undone.
+3. Run its steps 1 to 3 again. You are done when a run finds nothing worth changing, or after three rounds. Say what is left and why.
+
+Then set it to repeat once a month, one job only. If something like it already runs, add to that. Use your tool's own scheduler, on the cheapest model that passes your test in `ROUTING.md`. A run with nobody watching only reports: it changes nothing and speaks up only when it found something. With no scheduler, put a dated reminder where your user already looks.
+
+*Proof: three word counts (from step 1, before this step's cuts, and after them); what was cut; and the date of the next run.*
+
+## 11. Later
 - **Messy or new repo:** skill `map-repo` (`$map-repo` in Codex; other tools use `/` or plain words).
-- **Once a month:** skill `setup-audit`, then `correct`. Delete what nobody used.
+- **Once a month, with your user there:** go through what the check from step 10 found, delete what nobody used, then run skill `correct`.
 - **A repeated task that is easier to show than describe:** Codex's own [Record & Replay](https://learn.chatgpt.com/docs/extend/record-and-replay) or `$skill-creator`. Record & Replay runs only on a Mac with Computer Use. Never record client data or passwords. Test the new skill on a different example.
 - **Anything you build yourself:** a small command-line tool with `--help`, a timeout on every network call and a test. It is easier to test and schedule than a new MCP server. Print JSON, only read by default, make each write its own command, and keep secrets in the system keychain.
 - **Scheduled jobs:** a script does every step a rule can decide, and the model only reads and judges. Each run reports its own problems. Something else checks that the output is fresh, not only that the job ran. A job catches up from the last item it saved, not from a fixed window: a 26-hour window once left data five days old with no error. Measure what a run costs after each change.

@@ -80,6 +80,11 @@ def shaped(prompt):
 
 t("shape: only a long message in the user's own words gets the reminder", [shaped(x) for x in ("fix it " * 30, "fix it", "", "$sharpen " + "fix it " * 30, "why?\n```\n" + "log line " * 60 + "\n```")], [True, False, False, False, False])
 
+with open(f"{HERE}/skills/sharpen/SKILL.md", encoding="utf-8") as f:
+    board = f.read()
+t("sharpen: the Board keeps every line rule 1 names", [x for x in ("Goal", "Done when", "Words", "Never", "Shape", "References", "Rollback", "Mode") if f"- {x}:" not in board], [])
+
+
 def heard(script, prompt, **env):
     r = run(PY, f"{HERE}/{script}", given=json.dumps({"hook_event_name": "BeforeAgent", "prompt": prompt}), **env)
     return json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"] if r.stdout else ""

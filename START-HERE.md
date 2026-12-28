@@ -36,7 +36,7 @@ Go from step 1 to step 12 without waiting for your user. The end is the same whe
 - **Keep your place.** Put the steps in your own to-do list. If you lose track or run out of room, start again at step 1: a finished step shows up as "same".
 - **Work on a branch in your user's repo,** in a separate worktree so their unfinished changes stay as they are. Commit there, and don't push or merge it. Until they do, say plainly that `main` has no checks yet.
 - **When a proof can't be had here**, show the nearest one and write "Not verified" beside it. Common cases: your tool isn't signed in (`codex debug prompt-input` still prints the rules and skills Codex would load), the repo has no remote or CI, a step needs a real pull request (say so, or use a stand-in), or there is nobody to start a new chat (do the check yourself and say so).
-- **Ask once, at the end.** Leave these off until your user says yes: scheduled jobs, notes of past sessions, connecting or disconnecting an account, and anything company policy may forbid, such as outside code or sites. The skills in this repo are only text, so install them all, and say that `review-link` opens links. Trusting hooks is theirs to do, so install the hooks and say they are waiting. Step 9's download is fine on a personal computer with no policy in sight. On a work computer, leave it for the list.
+- **Ask once, at the end.** Leave these off until your user says yes: scheduled jobs, notes of past sessions, committing notes to a repo, connecting or disconnecting an account, and anything company policy may forbid, such as outside code or sites. The skills in this repo are only text, so install them all, and say that `review-link` opens links. Trusting hooks is theirs to do, so install the hooks and say they are waiting. Step 9's download is fine on a personal computer with no policy in sight. On a work computer, leave it for the list.
 - **A step that doesn't apply** (no repo yet, no notes) is done when you say so in one line. A step that fails twice goes on the final list, and the rest carries on.
 - **Finish with one table:** step, what you found, what you changed, proof. Under it, the questions with your pick first, then what only your user can do. After each step a line or two is enough.
 
@@ -126,7 +126,13 @@ Standard for anyone who keeps notes; skip it otherwise. For a folder of Markdown
 ## 8. Save past sessions as notes (optional, ask first)
 These notes are new records of work, so get a clear yes on whether they may be kept, where, and for how long. The script reads Codex's session files; for another tool, check first whether it keeps its own history. Then set `NOTES_DIR` and run `python3 session_notes.py check`, which writes nothing and lists what it would read. Save one session with `now`, compare the note with the session, and only then schedule `run` once a day. About 1 line in 10 needed correcting when this was measured, so treat notes as leads.
 
-*Proof: one note, checked against its session.*
+**Keep the memory in files your user owns, not inside one tool.** A tool's built-in memory stays in that tool. Plain notes can be read by any of them, so a better model later starts with everything the last one knew.
+
+- **One start page.** Put a `README.md` in the folder of saved notes and lessons, one line per note saying what it holds. An agent reads that page, then opens only the notes the question needs. A script writes the page, so it never goes stale.
+- **A daily commit to a private repo**, on a yes, where company policy allows work notes there. It gives a history, a backup and one address every agent can read. Use a repo of its own that only your user can read, never a public or shared one, and never this one.
+- **Write a small script that guards it.** This repo doesn't ship one. It copies only the folders your user named, leaves out what `.graph-skip` lists, runs `redact.py` on each note, and stops if the repo isn't private or the notes folder is empty.
+
+*Proof: one note, checked against its session. If the notes are committed, a new session given only the start page answers a question from them, and a test note with a made-up key arrives without it.*
 
 ## 9. Add pstack, the one outside pack
 `sharpen` and `correct` come from Lauren Tan's [pstack](https://github.com/cursor/plugins/tree/main/pstack) (MIT). The rest is worth having too, as methods you open when a job is vague, risky or went wrong once. On clear jobs they added cost and no quality when tested. Check policy first, since this is outside text.

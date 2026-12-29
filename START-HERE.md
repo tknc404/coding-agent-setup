@@ -86,7 +86,7 @@ ignore_default_excludes = false
 
 ## 4. Put the checks in one real repo
 - Write that repo's `check.sh`: its linter, its tests, and `no_comments.py --diff origin/main` if the team wants that rule. Make CI run the same file as its only step, so nothing passes in one place and fails in the other. This repo's `check.sh` is an example: it pins its tools in a cached folder, scans tracked files for secrets, and fails if CI grows a second step. Good starting rules are ruff's `F`, `E9` and `B` for Python, and `tsc --noEmit` with ESLint for TypeScript. Pin the language version in a file that CI reads too, such as `.python-version`.
-- Turn on GitHub's secret scanning and push protection where you can. `check.sh` doesn't look at old history.
+- Turn on GitHub's secret scanning and push protection where you can. `check.sh` doesn't look at old history, so scan that once by hand, every branch and version, before you trust it. Give detect-secrets the flag this repo's `check.sh` gives it: by default it skips a key written inside a call, such as `client = Client(api_key='...')`. Repos with no `check.sh` are where an old key is likeliest.
 - Pin each GitHub Action to a full commit and give the workflow `permissions: contents: read`. A tag can be moved to different code later. This repo's `tests.yml` shows both.
 - Copy `checks/no_comments.py` into the repo if its `check.sh` runs it.
 - Copy `checks/pre-push` into the folder `git rev-parse --git-path hooks` names. If a `pre-push` is already there, keep it and add this one's check to it, or put it on the list. It lets a commit with no `check.sh` through, so add that file first. For all repos at once, `git config --global core.hooksPath <folder>` works too, but it switches off hooks that repos keep in `.git/hooks`.

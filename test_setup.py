@@ -203,6 +203,11 @@ asked = run(PY, f"{HERE}/vault/recall.py", given=json.dumps({"prompt": "when is 
 quiet = run(PY, f"{HERE}/vault/recall.py", given=json.dumps({"prompt": "Fix the report"}), RECALL_VAULT=vault, **cache).stdout
 t("recall: Gemini CLI gets the passage as JSON", "Friday noon" in heard("vault/recall.py", "when is the report cut-off?", RECALL_VAULT=vault, **cache), True)
 t("recall: a short question gets the passage, a task gets nothing", ("Friday noon" in asked, quiet), (True, ""))
+hook = lambda text: run(PY, f"{HERE}/vault/recall.py", given=json.dumps({"prompt": text}), RECALL_VAULT=vault, **cache).stdout
+t("recall: a statement about the user's work or a past decision gets a short passage", ["Friday noon" in hook(x) for x in ("My team keeps missing the report deadline.", "we decided to move the report cut-off")], [True, True])
+t("recall: work talk, a question about the work in hand and a statement the notes never mention add nothing", [hook(x) for x in ("I changed the header, looks good", "what comes next?", "is this finished?", "our tests are slow", "we decided against the gazebo", "I decided")], [""] * 6)
+put(vault, {"Work/Form.md": "# Form\nParking badge, card 4" + "111 1111 1111 1111\n"})
+t("vault: a card number in a note is never printed", [("Parking badge" in x, "1111" in x) for x in (run(PY, f"{HERE}/vault/graph.py", *a, "--vault", vault, **cache).stdout for a in (("find", "parking", "badge"), ("sql", "SELECT body FROM parts")))], [(True, False)] * 2)
 t("redact: labelled secrets go, ordinary text stays", run(PY, f"{HERE}/vault/redact.py", given="my pass" + "word is Hunter2x. PR 97 is open.").stdout, "my pass" + "word is [removed] PR 97 is open.")
 t("session_notes: check runs with no sessions and writes nothing", (run(PY, f"{HERE}/vault/session_notes.py", "check", CODEX_HOME=(empty := tempfile.mkdtemp()), NOTES_DIR=vault).returncode, os.listdir(empty)), (0, []))
 

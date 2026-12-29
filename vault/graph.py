@@ -17,10 +17,12 @@ graph.py sql "SELECT .."  tables: notes(path, title, folder, ext, size, modified
 Folders never to open: one name per line in VAULT/.graph-skip, any case. Every copy of this script obeys it, and text already indexed from them is wiped on the next run.
 An index note has its folder's name (Work/Work.md). A file with no index note beside it goes to the nearest one above, then to Home.md.
 An iCloud file not downloaded (.Name.md.icloud) counts by name and is never edited.
+redact.py, kept beside this file, hides most card, account and ID numbers and passwords in what is printed; it can miss an unusual format.
 Never: change text outside its own block, edit notes inside a nested Git repo (index notes excepted), open a SKIP folder, delete a file."""
 import difflib, hashlib, json, math, os, re, shutil, sqlite3, subprocess, sys, tempfile, unicodedata
 from urllib.parse import quote, unquote
 from datetime import datetime
+from redact import clean
 try: import meaning
 except ImportError: meaning = None
 
@@ -477,15 +479,15 @@ def main(a):
     plain = a[0] == "eval" and "--plain" in a; a = [w for w in a if not (plain and w == "--plain")]; db, _ = load(vault); arg = " ".join(a[1:])
     if a[0] in ("find", "eval"):
         near = by_meaning(db, vault, lambda n: n.beside)[0]
-        return print(find(db, arg, near) if a[0] == "find" else evaluate(db, arg, near, plain))
-    if a[0] == "about": return print(about(db, arg.split("+")[:2]) or "Not written anywhere in the files that can be read. Closest: " + (", ".join(respell(db, re.findall(r"\w+", arg.lower()))) or "nothing") + ". `sync --dry` lists PDFs with no text.")
+        return print(clean(find(db, arg, near)) if a[0] == "find" else evaluate(db, arg, near, plain))
+    if a[0] == "about": return print(clean(about(db, arg.split("+")[:2])) or "Not written anywhere in the files that can be read. Closest: " + (", ".join(respell(db, re.findall(r"\w+", arg.lower()))) or "nothing") + ". `sync --dry` lists PDFs with no text.")
     if a[0] == "links":
         p = Names(dict.fromkeys(p for p, in db.execute("SELECT path FROM notes"))).resolve(arg, "") or sys.exit(f"graph.py: no file called {arg}")
         rows = [("->", d) for d, in db.execute("SELECT dst FROM links WHERE src=?", (p,))] + [("<-", s) for s, in db.execute("SELECT src FROM links WHERE dst=?", (p,))]
     elif a[0] == "orphans":
         rows = db.execute(ORPHANS, (HOME,))
     else: rows = db.execute(arg)
-    for r in rows: print("\t".join(str(x) for x in r))
+    for r in rows: print(clean("\t".join(str(x) for x in r)))
 
 
 if __name__ == "__main__": main(sys.argv[1:])

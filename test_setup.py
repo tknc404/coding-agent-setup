@@ -90,6 +90,7 @@ def heard(script, prompt, **env):
     return json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"] if r.stdout else ""
 
 
+t("shape: a short ask to build gets the expert words, and a command, a paste or a question does not", ["expert words" in heard("checks/shape.py", x) for x in ("make search faster", "we need to include charts more", "$sharpen build it", "why?\n```\nbuild it\n```", "did it make sense?")], [True, True, False, False, False])
 t("shape: Gemini CLI gets the reminder as JSON, and nothing for a short message", ["Heard:" in heard("checks/shape.py", "fix it " * 30), heard("checks/shape.py", "fix it")], [True, ""])
 
 

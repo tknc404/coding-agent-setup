@@ -94,6 +94,19 @@ ignore_default_excludes = false
 
 *Proof: a push with a failing test to a throwaway local copy (`git init --bare`), never to the real remote, is refused, and `risk.py` says high on a change to one of your sensitive places. Try that change alone, because it names only one reason.*
 
+**Then write its goals.** Lauren Tan expects agents to need three things to work on their own: lasting principles, goals with a measure, and ideas tested against both ([Dec 28, 2026](https://x.com/poteto/status/2137630422595231887)). `HOW-I-WORK.md` is the first and its rule 11 the third. The second is a short `GOALS.md` in each main repo, named in one line of its `AGENTS.md` and read only when there is a choice to make. A made-up one for a recipe site:
+
+```
+| Part | Success is | Measured by | Target |
+|---|---|---|---|
+| Whole site | People cook what they open | `scripts/stats.py`: `cooked` of `opened` | Not set |
+| Search | The right recipe is in the first three results | `scripts/search_test.py`: `top_three` | 18 of 20 |
+```
+
+Fill it from what your user has already said. Where they gave no target, write "Not set" and put it on the question list with your pick; never invent one. Measure results, not effort: tickets closed or lines written is not success. Add a test to `check.sh` that fails when a part has no row, or a script or field named as a measure does not exist. In a trial of six choices, two runs each way, agents with the page reached the same answer on five and used about a fifth fewer tokens. The sixth differed only because of an extra testing step, since dropped. So expect quicker decisions, not better ones.
+
+*Proof: a new session, asked to choose between two real options, names the line of `GOALS.md` it used.*
+
 ## 5. Set the routing
 Read `ROUTING.md`. Put the model names your picker shows into the two installed helper files (`~/.codex/agents/` in Codex), and run the six-bug test in `ROUTING.md`. Until it has run, a cheaper model only does bulk reading.
 

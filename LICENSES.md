@@ -1,6 +1,6 @@
 # Licences
 
-`skills/sharpen` and `skills/correct` are changed copies of skills in [pstack](https://github.com/cursor/plugins/tree/main/pstack). Its licence follows. Nothing else here is copied from someone else.
+`skills/sharpen` and `skills/correct` are changed copies of skills in [pstack](https://github.com/cursor/plugins/tree/main/pstack), and several lines of `PROMPTING.md` are adapted from it. Its licence follows. Nothing else here is copied from someone else.
 
 ```
 MIT License

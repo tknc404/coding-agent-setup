@@ -24,6 +24,7 @@ If the agent can't open GitHub, download this repo as a ZIP, unpack it to that f
 | Look here | For |
 |---|---|
 | [START-HERE.md](START-HERE.md) | The steps, in order |
+| [PROMPTING.md](PROMPTING.md) | For you, not the agent: how to ask, and the three habits worth building |
 | [HOW-I-WORK.md](HOW-I-WORK.md) | The method: 15 rules, each with what enforces it |
 | [HARNESSES.md](HARNESSES.md) | Where each piece goes in Codex, Claude Code, Cursor, Grok Build, Gemini CLI, or a tool that isn't listed |
 | [ROUTING.md](ROUTING.md) | Which model and how much effort, and how to test that |

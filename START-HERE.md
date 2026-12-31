@@ -126,7 +126,7 @@ Where a person must approve merges, `ready.py` tells you when to ask them. It ca
 *Proof: in a throwaway repo, `ready.py` refuses a pull request with no `Live:` line, and `rollback.py` undoes a merged change.*
 
 ## 7. Search and connect your notes
-Standard for anyone who keeps notes; skip it otherwise. For a folder of Markdown notes with a main note, `Home.md`:
+Standard for anyone who keeps notes; skip it otherwise. For any local folder of Markdown notes that the agent can open. The files stay the truth: the agent writes and updates them with its normal tools, and searches them through an SQL index that rebuilds itself. Only step 5 needs a main note, `Home.md`.
 
 1. In the notes folder, make a file named `.graph-skip` with the folders it must never open, one name per line. Do this before the first search.
 2. Run `python3 graph.py find WORDS --vault "PATH"`. It needs no model and no server.

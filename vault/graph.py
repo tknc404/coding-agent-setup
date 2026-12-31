@@ -11,8 +11,8 @@ graph.py about NAME [+ NAME]  every file that writes the name, the names written
 graph.py eval FILE [--plain]  share of questions in FILE ([{q, ask: words to search, must: [regex, ..], none}]) whose answer is in what find prints (--plain asks q as typed, not `ask`); run it before and after changing find
 graph.py links NOTE       what a note links to, and what links to it
 graph.py orphans          files with no path to the home note
-graph.py sql "SELECT .."  tables: notes(path, title, folder, ext, size, modified), links(src, dst), parts(path, title, place, body)
---vault DIR               another vault (default: three folders above this file, so pass it)
+graph.py sql "SELECT .."  read only, since the files are the truth. Tables: notes(path, title, folder, ext, size, modified), links(src, dst), parts(path, title, place, body)
+--vault DIR               the folder to search (default: three folders above this file, so pass it). Any folder works; only sync and orphans need a home note
 
 Folders never to open: one name per line in VAULT/.graph-skip, any case. Every copy of this script obeys it, and text already indexed from them is wiped on the next run.
 An index note has its folder's name (Work/Work.md). A file with no index note beside it goes to the nearest one above, then to Home.md.
@@ -140,8 +140,12 @@ def writable():
     sys.exit(f"graph.py: no writable folder for the index ({why}). Set GRAPH_CACHE to one.")
 
 
-def load(vault):
-    if not os.path.exists(f"{vault}/{HOME}"): sys.exit(f"graph.py: {vault} is not the vault (no {HOME}). Pass --vault DIR, or set HOME at the top of this file to your main note.")
+def load(vault, linked=False):
+    if not os.path.isdir(vault): sys.exit(f"graph.py: no folder at {vault}. Pass --vault DIR.")
+    top = os.path.realpath(vault)
+    while (top := os.path.dirname(up := top)) != up:
+        if os.path.exists(f"{top}/{SKIPFILE}"): sys.exit(f"graph.py: {vault} is inside {top}, which has its own {SKIPFILE}. Pass --vault \"{top}\" so its private folders stay closed.")
+    if linked and not os.path.exists(f"{vault}/{HOME}"): sys.exit(f"graph.py: {vault} is not the vault (no {HOME}). Pass --vault DIR, or set HOME at the top of this file to your main note.")
     found, repos = scan(vault); writable(); each = "IN (SELECT value FROM json_each(?))"
     key = vault + SCHEMA + open(__file__, encoding="utf-8").read(); path = f"{CACHE}/{hashlib.sha1(key.encode()).hexdigest()[:16]}.db"
     os.close(os.open(path, os.O_CREAT | os.O_RDWR, 0o600)); os.chmod(path, 0o600)
@@ -280,7 +284,7 @@ def colours(vault, settings):
 
 
 def sync(vault, dry):
-    db, repos = load(vault); rows = db.execute("SELECT path, raw FROM texts").fetchall(); files = {p: t or "" for p, t in rows}; unread = {p for p, t in rows if t is None}
+    db, repos = load(vault, linked=True); rows = db.execute("SELECT path, raw FROM texts").fetchall(); files = {p: t or "" for p, t in rows}; unread = {p for p, t in rows if t is None}
     before = len(files) - len(db.execute(ORPHANS, (HOME,)).fetchall()); new, links = plan(files, repos, unread)
     done = [p for p, t in new.items() if dry or write(f"{vault}/{p}", t, files[p])]
     g = f"{vault}/.obsidian/graph.json"; painted = False
@@ -471,12 +475,14 @@ def evaluate(db, file, near=None, plain=False):
 def main(a):
     sys.stdout.reconfigure(encoding="utf-8")
     vault = os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
-    if "--vault" in a: i = a.index("--vault"); vault = os.path.abspath(os.path.expanduser(a[i + 1])); del a[i:i + 2]
+    named = "--vault" in a
+    if named and not "".join(a[a.index("--vault") + 1:][:1]).strip(): sys.exit("graph.py: --vault needs a folder.")
+    if named: i = a.index("--vault"); vault = os.path.abspath(os.path.expanduser(a[i + 1])); del a[i:i + 2]
     if not a or a[0] not in ("sync", "find", "about", "links", "orphans", "sql", "eval", "setup") or (a[0] in ("find", "about", "links", "sql", "eval") and len(a) < 2): sys.exit(__doc__)
     if a[0] == "setup": return print(meaning.setup(CACHE) if meaning else sys.exit("graph.py: meaning.py is not beside this file, so search uses words only"))
-    if a[0] in ("sync", "find", "eval") and meaning and meaning.python(CACHE) and not meaning.inside(CACHE) and not subprocess.call([meaning.python(CACHE), os.path.abspath(__file__), *a, "--vault", vault]): return
+    if a[0] in ("sync", "find", "eval") and meaning and meaning.python(CACHE) and not meaning.inside(CACHE) and not subprocess.call([meaning.python(CACHE), os.path.abspath(__file__), *a, *(["--vault", vault] if named else [])]): return
     if a[0] == "sync": return sync(vault, "--dry" in a)
-    plain = a[0] == "eval" and "--plain" in a; a = [w for w in a if not (plain and w == "--plain")]; db, _ = load(vault); arg = " ".join(a[1:])
+    plain = a[0] == "eval" and "--plain" in a; a = [w for w in a if not (plain and w == "--plain")]; db, _ = load(vault, linked=not named or a[0] == "orphans"); arg = " ".join(a[1:])
     if a[0] in ("find", "eval"):
         near = by_meaning(db, vault, lambda n: n.beside)[0]
         return print(clean(find(db, arg, near)) if a[0] == "find" else evaluate(db, arg, near, plain))
@@ -486,7 +492,8 @@ def main(a):
         rows = [("->", d) for d, in db.execute("SELECT dst FROM links WHERE src=?", (p,))] + [("<-", s) for s, in db.execute("SELECT src FROM links WHERE dst=?", (p,))]
     elif a[0] == "orphans":
         rows = db.execute(ORPHANS, (HOME,))
-    else: rows = db.execute(arg)
+    elif not re.match(r"\s*(select|with)\b", arg, re.I): sys.exit("graph.py: sql only reads, so start with SELECT. To change a note, edit its file.")
+    else: db.commit(); db.execute("PRAGMA query_only=ON"); rows = db.execute(arg)
     for r in rows: print(clean("\t".join(str(x) for x in r)))
 
 

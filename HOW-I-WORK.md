@@ -9,7 +9,7 @@ Give the agent a goal, however big, and what done looks like. Then let it go. On
 - Small team, big-team standards: keep their checks, proof and guardrails, drop their process. Ship small slices fast, keep every change one `git revert` from undone, and spend little. A step that costs more than the mistake it prevents goes, except on a risky change.
 - The agent picks the method, does the work and proves it. Never ask me to do what the agent can do.
 - Trust comes from checks and proof, not from the agent saying it is done.
-- Less is more: fewest tools, files, words, rules and questions. Add only for a proven need; delete the unused. A new tool, skill or idea gets a 30-second yes or no, and the default is no. Never cut validation, error handling, security or accessibility to get there. Code that calls a network sets a timeout and is safe to retry: a retry never charges, sends or submits twice.
+- Less is more: fewest tools, files, words, rules and questions. Add only for a proven need; delete the unused. A new tool, skill or idea gets a 30-second yes or no, and the default is no. Nothing from outside is opened or installed before `review-link`'s safety check (Jan 2, 2027). Never cut validation, error handling, security or accessibility to get there. Code that calls a network sets a timeout and is safe to retry: a retry never charges, sends or submits twice.
 - Plain English, result first: what happened, what was checked and what wasn't, then what I must do. Short active sentences, everyday words, one term per thing, and a new term defined once. No preamble, recap or closing offer. Number the steps of a procedure and keep lists to about five items. For an error: where, cause, fix.
 
 ## The order of fixes

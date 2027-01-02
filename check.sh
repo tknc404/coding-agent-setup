@@ -10,6 +10,7 @@ git ls-files -z | xargs -0 detect-secrets-hook --disable-filter detect_secrets.f
 log="$(mktemp)"
 python3 test_leaks.py > "$log" 2>&1 & leaks=$!
 python3 test_setup.py
+python3 test_vet.py
 wait "$leaks" || { cat "$log"; exit 1; }
 cat "$log"; rm "$log"
 ruff check .
